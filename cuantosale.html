@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cuánto Sale — Comparador Real</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --yellow: #f59e0b;
+      --yellow-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cp-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-row input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-row input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-toggle.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .scope-select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .ai-banner {
+      background: var(--purple-bg);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: #ede9fe;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .winner-card {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(30, 41, 59, 0.96));
+      border: 2px solid var(--green);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .winner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .winner-badge {
+      background: var(--green);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .savings-pill {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .product-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.3;
+      margin: 0 0 6px 0;
+      color: var(--text);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text);
+    }
+
+    .badge.known { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .badge.ext { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .badge.ship-free { background: var(--green-bg); color: #6ee7b7; }
+    .badge.ship-confirm { background: var(--yellow-bg); color: #fcd34d; }
+
+    .price-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .price-main {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .price-unit {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .price-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-sm:hover { border-color: var(--primary); }
+    .btn-sm.buy { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .traps-box {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .traps-toggle {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      width: 100%;
+      text-align: left;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 16px;
+    }
+    .nav-btn.active { color: var(--primary); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-group input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .help-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+
+    .loader {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">$</span>
+        <span>Cuánto Sale</span>
+      </div>
+      <div class="header-meta">
+        <button class="cp-pill" onclick="switchView('settings')" id="cpBadge">CP: 5000</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- VISTA 1: BUSCADOR -->
+    <section id="view-search" class="view active">
+      <div class="search-box">
+        <div class="search-row">
+          <input
+            id="queryInput"
+            type="text"
+            placeholder="Ej: café 500g, taladro o pega un link..."
+            onkeydown="if(event.key==='Enter') runSearch()"
+          />
+          <button class="btn-primary" id="searchBtn" onclick="runSearch()">Buscar</button>
+        </div>
+        <div class="controls-row">
+          <div class="toggles">
+            <button class="chip-toggle active" id="btnNormalize" onclick="toggleOpt('normalize')">
+              ✓ Normalizar ($/kg, L, u)
+            </button>
+            <button class="chip-toggle active" id="btnShipping" onclick="toggleOpt('shipping')">
+              ✓ Sumar envío
+            </button>
+            <button class="chip-toggle active" id="btnHideTraps" onclick="toggleOpt('hideTraps')">
+              ✓ Ocultar trampas
+            </button>
+          </div>
+          <select class="scope-select" id="scopeSelect" onchange="if(lastData) runSearch()">
+            <option value="all">Todo Internet + Súper</option>
+            <option value="known">Solo Tiendas Conocidas</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="resultsArea">
+        <div class="empty-state">
+          Escribe un producto o pega un link arriba para comparar precios reales en MercadoLibre, Carrefour, Disco, Cordiez, Jumbo, Vea, MásOnline, Farmacity, Frioteka y todo internet.
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: MI LISTA (PUENTE A PROPUESTA C) -->
+    <section id="view-list" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:1.15rem;">Mi Lista de Compras</h2>
+        <button class="btn-sm" onclick="clearList()">Vaciar lista</button>
+      </div>
+      <div id="listTotalBar" class="ai-banner" style="display:none;"></div>
+      <div id="savedListContainer" class="product-grid"></div>
+    </section>
+
+    <!-- VISTA 3: AJUSTES -->
+    <section id="view-settings" class="view">
+      <div class="search-box">
+        <h2 style="margin:0 0 14px 0; font-size:1.15rem;">Configuración</h2>
+        <div class="form-group">
+          <label for="cfgBackend">URL del Backend (servidor Python)</label>
+          <input id="cfgBackend" type="text" placeholder="http://127.0.0.1:8787" />
+          <div class="help-text">En tu PC usa <code>http://127.0.0.1:8787</code> (ejecutando Abrir_Cuanto_Sale.bat). Para usarlo desde el celular fuera de casa, pega tu URL de Render/Railway/Tunnel.</div>
+        </div>
+        <div class="form-group">
+          <label for="cfgCp">Código Postal (referencia de envío)</label>
+          <input id="cfgCp" type="text" placeholder="5000" />
+        </div>
+        <div class="form-group">
+          <label for="cfgGemini">Gemini API Key (opcional — activa IA para limpiar trampas y packs)</label>
+          <input id="cfgGemini" type="password" placeholder="AIza..." />
+          <div class="help-text">Sin clave igual funciona con reglas automáticas. Con Gemini Flash detecta packs raros y te da veredicto de ahorro.</div>
+        </div>
+        <div class="form-group">
+          <label for="cfgSerper">Serper.dev API Key (opcional — activa Google Shopping en todo internet)</label>
+          <input id="cfgSerper" type="password" placeholder="Tu key de serper.dev" />
+          <div class="help-text">Permite traer precios y envíos de decenas de tiendas web de toda Argentina en segundos.</div>
+        </div>
+        <button class="btn-primary" style="padding:12px 20px;" onclick="saveSettings()">Guardar configuración</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-search" onclick="switchView('search')">
+      <span>🔍</span><span>Buscar</span>
+    </button>
+    <button class="nav-btn" id="nav-list" onclick="switchView('list')">
+      <span>📋</span><span id="navListLabel">Mi Lista</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchView('settings')">
+      <span>⚙️</span><span>Ajustes</span>
+    </button>
+  </nav>
+
+  <script>
+    const defaultBackend = (location.port === '8787') ? '' : 'http://127.0.0.1:8787';
+    const state = {
+      apiBase: (localStorage.getItem('cs_backend') ?? defaultBackend).replace(/\/+$/, ''),
+      normalize: true,
+      shipping: true,
+      hideTraps: true,
+      cp: localStorage.getItem('cs_cp') || '5000',
+      geminiKey: localStorage.getItem('cs_gemini') || '',
+      serperKey: localStorage.getItem('cs_serper') || '',
+    };
+
+    let lastData = null;
+    let showTrapsExpanded = false;
+
+    function fmtMoney(n) {
+      if (n === null || n === undefined || isNaN(n)) return '-';
+      return '$' + Math.round(Number(n)).toLocaleString('es-AR');
+    }
+
+    function initSettingsUI() {
+      document.getElementById('cfgBackend').value = state.apiBase;
+      document.getElementById('cfgCp').value = state.cp;
+      document.getElementById('cfgGemini').value = state.geminiKey;
+      document.getElementById('cfgSerper').value = state.serperKey;
+      document.getElementById('cpBadge').textContent = 'CP: ' + state.cp;
+    }
+
+    function saveSettings() {
+      state.apiBase = (document.getElementById('cfgBackend').value.trim() || defaultBackend).replace(/\/+$/, '');
+      state.cp = document.getElementById('cfgCp').value.trim() || '5000';
+      state.geminiKey = document.getElementById('cfgGemini').value.trim();
+      state.serperKey = document.getElementById('cfgSerper').value.trim();
+      localStorage.setItem('cs_backend', state.apiBase);
+      localStorage.setItem('cs_cp', state.cp);
+      localStorage.setItem('cs_gemini', state.geminiKey);
+      localStorage.setItem('cs_serper', state.serperKey);
+      initSettingsUI();
+      alert('Configuración guardada.');
+      switchView('search');
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'list') loadSavedList();
+    }
+
+    function toggleOpt(key) {
+      state[key] = !state[key];
+      const map = { normalize: 'btnNormalize', shipping: 'btnShipping', hideTraps: 'btnHideTraps' };
+      const labels = {
+        normalize: 'Normalizar ($/kg, L, u)',
+        shipping: 'Sumar envío',
+        hideTraps: 'Ocultar trampas',
+      };
+      const el = document.getElementById(map[key]);
+      el.classList.toggle('active', state[key]);
+      el.textContent = (state[key] ? '✓ ' : '○ ') + labels[key];
+      if (lastData && document.getElementById('queryInput').value.trim()) {
+        runSearch();
+      }
+    }
+
+    async function runSearch(forceRefresh = false) {
+      const q = document.getElementById('queryInput').value.trim();
+      if (!q) return;
+
+      const area = document.getElementById('resultsArea');
+      const btn = document.getElementById('searchBtn');
+      btn.disabled = true;
+      area.innerHTML = '<div class="loader">Buscando precios reales en tiendas e internet...</div>';
+
+      try {
+        const res = await fetch(`${state.apiBase}/api/search`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: q,
+            normalize: state.normalize,
+            include_shipping: state.shipping,
+            scope: document.getElementById('scopeSelect').value,
+            hide_traps: state.hideTraps,
+            postal_code: state.cp,
+            gemini_api_key: state.geminiKey || null,
+            serper_api_key: state.serperKey || null,
+            force_refresh: forceRefresh,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al buscar');
+        lastData = data;
+        renderResults(data);
+      } catch (err) {
+        area.innerHTML = `<div class="empty-state">Error: ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function shippingBadge(item) {
+      if (item.shipping_status === 'free') {
+        return '<span class="badge ship-free">🟢 Envío gratis</span>';
+      }
+      if (item.shipping_status === 'known' && item.shipping_cost !== null) {
+        return `<span class="badge ship-free">🟢 Envío ${fmtMoney(item.shipping_cost)}</span>`;
+      }
+      return `<span class="badge ship-confirm">🟡 ${item.shipping_text || 'Envío a confirmar'}</span>`;
+    }
+
+    function renderCard(item, idx, isWinner = false) {
+      const storeCls = item.store_type === 'Conocida' ? 'known' : 'ext';
+      const imgHtml = item.image
+        ? `<img class="thumb" src="${item.image}" alt="" loading="lazy" />`
+        : '';
+      const unitHtml = state.normalize && item.unit_price
+        ? `<span class="price-unit">${fmtMoney(item.unit_price)} ${item.unit_label || ''}</span>`
+        : '';
+      const payload = encodeURIComponent(JSON.stringify({ ...item, query: lastData.query }));
+
+      return `
+        <div class="${isWinner ? '' : 'card'}">
+          ${isWinner ? '<div style="display:flex; gap:12px; align-items:flex-start;">' : ''}
+          ${imgHtml}
+          <div class="card-body">
+            <p class="card-title">${isWinner ? '' : (idx + 1) + '. '}${escapeHtml(item.title)}</p>
+            <div class="badges">
+              <span class="badge ${storeCls}">${escapeHtml(item.store)} · ${escapeHtml(item.store_type)}</span>
+              ${shippingBadge(item)}
+              ${item.promo_badge ? `<span class="badge ship-free">🏷️ ${escapeHtml(item.promo_badge)}</span>` : ''}
+              ${item.std_amount && item.std_unit !== 'u' ? `<span class="badge">${item.std_amount} ${item.std_unit}</span>` : ''}
+            </div>
+            ${item.size_insight ? `<div style="font-size:0.83rem; color:#6ee7b7; font-weight:600; margin-bottom:6px;">💡 ${escapeHtml(item.size_insight)}</div>` : ''}
+            <div class="price-row">
+              <div>
+                <span class="price-main">${fmtMoney(item.total_price)}</span>
+                <span class="price-sub"> (base ${fmtMoney(item.price)})</span>
+              </div>
+              ${unitHtml}
+            </div>
+            <div class="card-actions">
+              <a class="btn-sm buy" href="${item.url}" target="_blank" rel="noopener">Ir a comprar ↗</a>
+              <button class="btn-sm" onclick="saveToList('${payload}')">+ A mi lista</button>
+            </div>
+          </div>
+          ${isWinner ? '</div>' : ''}
+        </div>
+      `;
+    }
+
+    function renderResults(data) {
+      const area = document.getElementById('resultsArea');
+      if (!data.results || data.results.length === 0) {
+        area.innerHTML = '<div class="empty-state">No encontramos resultados disponibles para esa búsqueda. Prueba con términos más cortos.</div>';
+        return;
+      }
+
+      let html = `
+        <div class="status-bar">
+          <span>${data.results.length} opciones válidas · ${data.timing_ms} ms ${data.cached ? '(caché)' : ''}</span>
+          <button class="btn-sm" onclick="runSearch(true)">↻ Actualizar</button>
+        </div>
+      `;
+
+      if (data.url_context) {
+        const ref = data.url_context.ref_price ? ` (${fmtMoney(data.url_context.ref_price)})` : '';
+        html += `<div class="ai-banner"><strong>Comparando tu link:</strong> ${escapeHtml(data.url_context.raw_title || data.query)}${ref} → buscando "<em>${escapeHtml(data.query)}</em>"</div>`;
+      }
+
+      if (data.ai_verdict) {
+        html += `<div class="ai-banner"><strong>Veredicto IA:</strong> ${escapeHtml(data.ai_verdict)}</div>`;
+      }
+
+      if (data.winner) {
+        html += `
+          <div class="winner-card">
+            <div class="winner-top">
+              <span class="winner-badge">🏆 MEJOR COMPRA REAL</span>
+              ${data.savings_pct ? `<span class="savings-pill">Ahorro ~${data.savings_pct}% vs. promedio</span>` : ''}
+            </div>
+            ${renderCard(data.winner, 0, true)}
+          </div>
+        `;
+      }
+
+      if (data.results.length > 1) {
+        html += '<div class="product-grid">';
+        for (let i = 1; i < data.results.length; i++) {
+          html += renderCard(data.results[i], i, false);
+        }
+        html += '</div>';
+      }
+
+      if (data.hidden_traps && data.hidden_traps.length > 0) {
+        html += `
+          <div class="traps-box">
+            <button class="traps-toggle" onclick="toggleTrapsList()">
+              🗑️ ${data.hidden_traps.length} resultados ocultos (posibles accesorios/trampas) — Ver / Ocultar
+            </button>
+            <div id="trapsList" style="display:${showTrapsExpanded ? 'flex' : 'none'}; flex-direction:column; gap:8px; margin-top:10px;">
+              ${data.hidden_traps.map((t, i) => renderCard(t, i, false)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      area.innerHTML = html;
+    }
+
+    function toggleTrapsList() {
+      showTrapsExpanded = !showTrapsExpanded;
+      const el = document.getElementById('trapsList');
+      if (el) el.style.display = showTrapsExpanded ? 'flex' : 'none';
+    }
+
+    async function saveToList(encoded) {
+      const item = JSON.parse(decodeURIComponent(encoded));
+      await fetch(`${state.apiBase}/api/list`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item),
+      });
+      loadSavedList(true);
+      alert('Agregado a Mi Lista.');
+    }
+
+    async function loadSavedList(badgeOnly = false) {
+      const res = await fetch(`${state.apiBase}/api/list`);
+      const data = await res.json();
+      document.getElementById('navListLabel').textContent =
+        data.items.length > 0 ? `Mi Lista (${data.items.length})` : 'Mi Lista';
+      if (badgeOnly) return;
+
+      const totalBar = document.getElementById('listTotalBar');
+      const cont = document.getElementById('savedListContainer');
+      if (data.items.length === 0) {
+        totalBar.style.display = 'none';
+        cont.innerHTML = '<div class="empty-state">Tu lista está vacía. Guarda productos desde el buscador.</div>';
+        return;
+      }
+
+      totalBar.style.display = 'block';
+      const storeSummary = (data.by_store || [])
+        .map(s => `${escapeHtml(s.store)} (${s.count}): ${fmtMoney(s.subtotal)}`)
+        .join(' · ');
+      totalBar.innerHTML = `<strong>Total estimado (${data.items.length} ítems):</strong> ${fmtMoney(data.total_estimated)}${storeSummary ? `<div style="margin-top:6px; font-size:0.84rem; opacity:0.9;">Por tienda: ${storeSummary}</div>` : ''}`;
+      cont.innerHTML = data.items.map(it => `
+        <div class="card">
+          <div class="card-body">
+            <p class="card-title">${escapeHtml(it.title)}</p>
+            <div class="badges">
+              <span class="badge known">${escapeHtml(it.store)}</span>
+              ${shippingBadge(it)}
+            </div>
+            <div class="price-row">
+              <span class="price-main">${fmtMoney(it.total_price)}</span>
+              ${it.unit_price ? `<span class="price-unit">${fmtMoney(it.unit_price)} ${it.unit_label || ''}</span>` : ''}
+            </div>
+            <div class="card-actions">
+              <a class="btn-sm buy" href="${it.url}" target="_blank" rel="noopener">Abrir ↗</a>
+              <button class="btn-sm" onclick="removeListItem(${it.id})">Quitar</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function removeListItem(id) {
+      await fetch(`${state.apiBase}/api/list/` + id, { method: 'DELETE' });
+      loadSavedList();
+    }
+
+    async function clearList() {
+      await fetch(`${state.apiBase}/api/list`, { method: 'DELETE' });
+      loadSavedList();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    initSettingsUI();
+    loadSavedList(true);
+  </script>
+</body>
+</html>
