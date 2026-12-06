@@ -466,6 +466,10 @@
           <label for="cfgSerper">Serper.dev API Key (opcional — Google Shopping directo)</label>
           <input id="cfgSerper" type="password" placeholder="Tu key de serper.dev" />
           <div class="help-text">Si la cargas, trae precios exactos, envíos y fotos de Google Shopping Argentina en 1 segundo directo desde el navegador.</div>
+          <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn-sm" onclick="testSerperKey()">🧪 Probar clave Serper</button>
+            <span id="serperTestStatus" style="font-size:0.82rem; color:var(--muted);"></span>
+          </div>
         </div>
         <div class="form-group">
           <label for="cfgCp">Código Postal (referencia de envío)</label>
@@ -654,15 +658,49 @@
       }
     }
 
+    async function testSerperKey() {
+      const k = document.getElementById('cfgSerper').value.trim();
+      const statusEl = document.getElementById('serperTestStatus');
+      if (!k) {
+        statusEl.textContent = 'Pega tu clave primero.';
+        statusEl.style.color = '#fcd34d';
+        return;
+      }
+      statusEl.textContent = 'Probando...';
+      statusEl.style.color = 'var(--muted)';
+      try {
+        const res = await fetch('https://google.serper.dev/shopping', {
+          method: 'POST',
+          headers: { 'X-API-KEY': k, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ q: 'cafe', gl: 'ar', hl: 'es', num: 5 }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = `Error ${res.status}: ${data.message || 'Clave inválida'}`;
+          statusEl.style.color = '#ef4444';
+          return;
+        }
+        const count = (data.shopping || []).length;
+        statusEl.textContent = `✓ Clave válida (${count} resultados de prueba)`;
+        statusEl.style.color = '#10b981';
+      } catch (e) {
+        statusEl.textContent = `Error de red: ${e.message}`;
+        statusEl.style.color = '#ef4444';
+      }
+    }
+
     async function searchViaSerper(query) {
       const res = await fetch('https://google.serper.dev/shopping', {
         method: 'POST',
         headers: { 'X-API-KEY': state.serperKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ q: query, gl: 'ar', hl: 'es', num: 20 }),
       });
-      if (!res.ok) throw new Error('Serper API devolvió error ' + res.status + ' (revisa tu Serper Key).');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error('Serper API error ' + res.status + (errData.message ? ': ' + errData.message : ' (revisa tu Serper Key).'));
+      }
       const data = await res.json();
-      return (data.shopping || []).map(item => {
+      let items = (data.shopping || []).map(item => {
         const price = parsePriceText(item.price);
         if (!price) return null;
         const delivery = item.delivery || '';
@@ -681,6 +719,41 @@
           image: item.imageUrl || null,
         };
       }).filter(Boolean);
+
+      // Si Google Shopping devolvió pocos resultados, complementar con Google Search orgánico
+      if (items.length < 3) {
+        try {
+          const sRes = await fetch('https://google.serper.dev/search', {
+            method: 'POST',
+            headers: { 'X-API-KEY': state.serperKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ q: query + ' precio argentina', gl: 'ar', hl: 'es', num: 15 }),
+          });
+          if (sRes.ok) {
+            const sData = await sRes.json();
+            for (const org of (sData.organic || [])) {
+              const snippet = (org.snippet || '') + ' ' + (org.priceRange || '');
+              const m = snippet.match(/\$\s*([\d.,]+)/);
+              const price = m ? parsePriceText(m[1]) : null;
+              if (!price) continue;
+              let host = 'Web Externa';
+              try { host = new URL(org.link).hostname.replace(/^www\./, ''); } catch {}
+              const isKnown = KNOWN_STORES.some(k => host.toLowerCase().includes(k));
+              items.push({
+                title: org.title || query,
+                price,
+                shipping_cost: null,
+                shipping_status: 'confirm',
+                shipping_text: 'Envío a confirmar',
+                store: host,
+                store_type: isKnown ? 'Conocida' : 'Web Externa',
+                url: org.link || '#',
+                image: null,
+              });
+            }
+          }
+        } catch {}
+      }
+      return items;
     }
 
     async function searchViaGeminiGrounding(query) {
@@ -752,8 +825,7 @@ Responde ÚNICAMENTE un JSON válido con esta forma (sin texto extra ni markdown
 
       if (state.serperKey) {
         rawItems = await searchViaSerper(query);
-      }
-      if (rawItems.length === 0 && state.geminiKey) {
+      } else if (state.geminiKey) {
         const gRes = await searchViaGeminiGrounding(query);
         rawItems = gRes.items;
         aiVerdict = gRes.verdict;
