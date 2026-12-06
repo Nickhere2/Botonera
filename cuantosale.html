@@ -4,14 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Cuánto Sale — Comparador Real</title>
-  <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
       --bg: #0b1120;
       --surface: #111827;
       --card: #1e293b;
-      --card-hover: #263449;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -21,8 +19,6 @@
       --green-bg: rgba(16, 185, 129, 0.14);
       --yellow: #f59e0b;
       --yellow-bg: rgba(245, 158, 11, 0.14);
-      --red: #ef4444;
-      --purple: #a78bfa;
       --purple-bg: rgba(167, 139, 250, 0.14);
     }
 
@@ -119,9 +115,7 @@
       outline: none;
     }
 
-    .search-row input:focus {
-      border-color: var(--primary);
-    }
+    .search-row input:focus { border-color: var(--primary); }
 
     .btn-primary {
       background: var(--primary);
@@ -146,11 +140,7 @@
       justify-content: space-between;
     }
 
-    .toggles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .chip-toggle {
       display: inline-flex;
@@ -241,11 +231,7 @@
       border-radius: 999px;
     }
 
-    .product-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .product-grid { display: flex; flex-direction: column; gap: 10px; }
 
     .card {
       background: var(--card);
@@ -266,10 +252,7 @@
       flex-shrink: 0;
     }
 
-    .card-body {
-      flex: 1;
-      min-width: 0;
-    }
+    .card-body { flex: 1; min-width: 0; }
 
     .card-title {
       font-weight: 700;
@@ -279,12 +262,7 @@
       color: var(--text);
     }
 
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 
     .badge {
       font-size: 0.76rem;
@@ -309,29 +287,11 @@
       margin-top: 6px;
     }
 
-    .price-main {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #fff;
-    }
+    .price-main { font-size: 1.35rem; font-weight: 800; color: #fff; }
+    .price-unit { font-size: 0.95rem; font-weight: 700; color: #6ee7b7; }
+    .price-sub { font-size: 0.82rem; color: var(--muted); }
 
-    .price-unit {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #6ee7b7;
-    }
-
-    .price-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
     .btn-sm {
       background: var(--surface);
@@ -426,18 +386,8 @@
       line-height: 1.35;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-    }
-
-    .loader {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); line-height: 1.5; }
+    .loader { text-align: center; padding: 32px 16px; color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -448,6 +398,7 @@
         <span>Cuánto Sale</span>
       </div>
       <div class="header-meta">
+        <button class="cp-pill" onclick="switchView('settings')" id="modeBadge">Sin puertos</button>
         <button class="cp-pill" onclick="switchView('settings')" id="cpBadge">CP: 5000</button>
       </div>
     </div>
@@ -487,12 +438,12 @@
 
       <div id="resultsArea">
         <div class="empty-state">
-          Escribe un producto o pega un link arriba para comparar precios reales en MercadoLibre, Carrefour, Disco, Cordiez, Jumbo, Vea, MásOnline, Farmacity, Frioteka y todo internet.
+          Escribe un producto o pega un link arriba para comparar precios reales en todo internet, normalizando por kg/L/unidad y sumando envíos.
         </div>
       </div>
     </section>
 
-    <!-- VISTA 2: MI LISTA (PUENTE A PROPUESTA C) -->
+    <!-- VISTA 2: MI LISTA -->
     <section id="view-list" class="view">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <h2 style="margin:0; font-size:1.15rem;">Mi Lista de Compras</h2>
@@ -505,25 +456,25 @@
     <!-- VISTA 3: AJUSTES -->
     <section id="view-settings" class="view">
       <div class="search-box">
-        <h2 style="margin:0 0 14px 0; font-size:1.15rem;">Configuración</h2>
+        <h2 style="margin:0 0 14px 0; font-size:1.15rem;">Configuración (Modo Directo Sin Puertos)</h2>
         <div class="form-group">
-          <label for="cfgBackend">URL del Backend (servidor Python)</label>
-          <input id="cfgBackend" type="text" placeholder="http://127.0.0.1:8787" />
-          <div class="help-text">En tu PC usa <code>http://127.0.0.1:8787</code> (ejecutando Abrir_Cuanto_Sale.bat). Para usarlo desde el celular fuera de casa, pega tu URL de Render/Railway/Tunnel.</div>
+          <label for="cfgGemini">Gemini API Key (gratuita en aistudio.google.com)</label>
+          <input id="cfgGemini" type="password" placeholder="AIza..." />
+          <div class="help-text">Permite buscar precios reales con Google Search e identificar packs/trampas directo desde tu navegador, sin abrir puertos en tu PC.</div>
+        </div>
+        <div class="form-group">
+          <label for="cfgSerper">Serper.dev API Key (opcional — Google Shopping directo)</label>
+          <input id="cfgSerper" type="password" placeholder="Tu key de serper.dev" />
+          <div class="help-text">Si la cargas, trae precios exactos, envíos y fotos de Google Shopping Argentina en 1 segundo directo desde el navegador.</div>
         </div>
         <div class="form-group">
           <label for="cfgCp">Código Postal (referencia de envío)</label>
           <input id="cfgCp" type="text" placeholder="5000" />
         </div>
         <div class="form-group">
-          <label for="cfgGemini">Gemini API Key (opcional — activa IA para limpiar trampas y packs)</label>
-          <input id="cfgGemini" type="password" placeholder="AIza..." />
-          <div class="help-text">Sin clave igual funciona con reglas automáticas. Con Gemini Flash detecta packs raros y te da veredicto de ahorro.</div>
-        </div>
-        <div class="form-group">
-          <label for="cfgSerper">Serper.dev API Key (opcional — activa Google Shopping en todo internet)</label>
-          <input id="cfgSerper" type="password" placeholder="Tu key de serper.dev" />
-          <div class="help-text">Permite traer precios y envíos de decenas de tiendas web de toda Argentina en segundos.</div>
+          <label for="cfgBackend">URL de Backend Python (opcional)</label>
+          <input id="cfgBackend" type="text" placeholder="Dejar vacío para funcionar sin puertos" />
+          <div class="help-text">Solo si algún día subes el servidor Python a Render/Railway o lo corres local. Vacío = 100% directo desde el navegador.</div>
         </div>
         <button class="btn-primary" style="padding:12px 20px;" onclick="saveSettings()">Guardar configuración</button>
       </div>
@@ -543,7 +494,7 @@
   </nav>
 
   <script>
-    const defaultBackend = (location.port === '8787') ? '' : 'http://127.0.0.1:8787';
+    const defaultBackend = (location.port === '8787') ? window.location.origin : '';
     const state = {
       apiBase: (localStorage.getItem('cs_backend') ?? defaultBackend).replace(/\/+$/, ''),
       normalize: true,
@@ -557,9 +508,26 @@
     let lastData = null;
     let showTrapsExpanded = false;
 
+    const TRAP_WORDS = [
+      'funda', 'estuche', 'maletin', 'maletín', 'repuesto', 'carcasa',
+      'protector', 'templado', 'cable', 'adaptador', 'manual', 'caja vacia', 'caja vacía'
+    ];
+    const KNOWN_STORES = [
+      'mercadolibre', 'mercado libre', 'carrefour', 'disco', 'cordiez',
+      'jumbo', 'vea', 'masonline', 'changomas', 'farmacity', 'fravega', 'musimundo', 'frioteka'
+    ];
+
     function fmtMoney(n) {
       if (n === null || n === undefined || isNaN(n)) return '-';
       return '$' + Math.round(Number(n)).toLocaleString('es-AR');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function initSettingsUI() {
@@ -568,10 +536,11 @@
       document.getElementById('cfgGemini').value = state.geminiKey;
       document.getElementById('cfgSerper').value = state.serperKey;
       document.getElementById('cpBadge').textContent = 'CP: ' + state.cp;
+      document.getElementById('modeBadge').textContent = state.apiBase ? 'Con Backend' : 'Directo (sin puertos)';
     }
 
     function saveSettings() {
-      state.apiBase = (document.getElementById('cfgBackend').value.trim() || defaultBackend).replace(/\/+$/, '');
+      state.apiBase = document.getElementById('cfgBackend').value.trim().replace(/\/+$/, '');
       state.cp = document.getElementById('cfgCp').value.trim() || '5000';
       state.geminiKey = document.getElementById('cfgGemini').value.trim();
       state.serperKey = document.getElementById('cfgSerper').value.trim();
@@ -608,6 +577,253 @@
       }
     }
 
+    function parsePriceText(text) {
+      if (!text) return null;
+      let cleaned = String(text).replace(/[^\d.,]/g, '');
+      if (!cleaned) return null;
+      if (cleaned.includes(',') && cleaned.includes('.')) {
+        if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+          cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+        } else {
+          cleaned = cleaned.replace(/,/g, '');
+        }
+      } else if (cleaned.includes('.')) {
+        const parts = cleaned.split('.');
+        if (parts[parts.length - 1].length === 3) cleaned = cleaned.replace(/\./g, '');
+      } else if (cleaned.includes(',')) {
+        const parts = cleaned.split(',');
+        if (parts[parts.length - 1].length === 2) cleaned = cleaned.replace(',', '.');
+        else cleaned = cleaned.replace(/,/g, '');
+      }
+      const v = parseFloat(cleaned);
+      return (!isNaN(v) && v > 0) ? v : null;
+    }
+
+    function parseShippingText(text) {
+      if (!text) return { cost: null, status: 'confirm' };
+      const low = text.toLowerCase();
+      if (low.includes('gratis') || low.includes('free') || low.includes('sin cargo')) {
+        return { cost: 0, status: 'free' };
+      }
+      const m = text.match(/\$\s*([\d.,]+)/);
+      if (m) {
+        const c = parsePriceText(m[1]);
+        if (c !== null) return { cost: c, status: 'known' };
+      }
+      return { cost: null, status: 'confirm' };
+    }
+
+    function extractPackAndMeasure(title) {
+      let packQty = 1;
+      const pm = title.match(/(?:\bpack\s*(?:de|x)?\s*(\d{1,3})\b|\b(\d{1,3})\s*(?:x|u|unid(?:ades)?)\b|\bx\s*(\d{1,3})\b)/i);
+      if (pm) {
+        const n = parseInt(pm[1] || pm[2] || pm[3], 10);
+        if (n > 1 && n <= 100) packQty = n;
+      }
+      const mm = title.match(/(\d+(?:[.,]\d+)?)\s*(kg|kilos?|g|gr|grs|gramos?|l|lt|lts|litros?|ml|cc|cm3)\b/i);
+      if (mm) {
+        const num = parseFloat(mm[1].replace(',', '.'));
+        const u = mm[2].toLowerCase();
+        if (num > 0) {
+          if (u.startsWith('k')) return { packQty, stdAmount: num * packQty, stdUnit: 'kg' };
+          if (u.startsWith('g')) return { packQty, stdAmount: (num / 1000) * packQty, stdUnit: 'kg' };
+          if (u.startsWith('l')) return { packQty, stdAmount: num * packQty, stdUnit: 'L' };
+          if (u === 'ml' || u === 'cc' || u === 'cm3') return { packQty, stdAmount: (num / 1000) * packQty, stdUnit: 'L' };
+        }
+      }
+      return { packQty, stdAmount: packQty, stdUnit: 'u' };
+    }
+
+    function cleanQueryFromUrl(raw) {
+      if (!/^https?:\/\//i.test(raw)) return { query: raw, urlCtx: null };
+      try {
+        const u = new URL(raw);
+        const segs = u.pathname.split('/').filter(s => s && s.length > 2 && !/^(p|dp|mla-\d+)$/i.test(s));
+        const slug = (segs[0] || u.hostname).replace(/[-_]+/g, ' ').replace(/\b\d{5,}\b/g, '').trim();
+        return {
+          query: slug || u.hostname,
+          urlCtx: { raw_title: slug || raw, ref_price: null }
+        };
+      } catch {
+        return { query: raw, urlCtx: null };
+      }
+    }
+
+    async function searchViaSerper(query) {
+      const res = await fetch('https://google.serper.dev/shopping', {
+        method: 'POST',
+        headers: { 'X-API-KEY': state.serperKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: query, gl: 'ar', hl: 'es', num: 20 }),
+      });
+      if (!res.ok) throw new Error('Serper API devolvió error ' + res.status + ' (revisa tu Serper Key).');
+      const data = await res.json();
+      return (data.shopping || []).map(item => {
+        const price = parsePriceText(item.price);
+        if (!price) return null;
+        const delivery = item.delivery || '';
+        const ship = parseShippingText(delivery);
+        const source = item.source || 'Web Externa';
+        const isKnown = KNOWN_STORES.some(k => source.toLowerCase().includes(k));
+        return {
+          title: item.title || query,
+          price,
+          shipping_cost: ship.cost,
+          shipping_status: ship.status,
+          shipping_text: delivery || 'Envío a confirmar',
+          store: source,
+          store_type: isKnown ? 'Conocida' : 'Web Externa',
+          url: item.link || '#',
+          image: item.imageUrl || null,
+        };
+      }).filter(Boolean);
+    }
+
+    async function searchViaGeminiGrounding(query) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const prompt = `Busca precios ACTUALES en Argentina (ARS) para el producto: "${query}".
+Incluye tiendas como MercadoLibre, Carrefour, Disco, Cordiez, Jumbo, Vea, Farmacity o tiendas web argentinas.
+Responde ÚNICAMENTE un JSON válido con esta forma (sin texto extra ni markdown):
+{
+  "verdict": "1 frase corta de cuál conviene más",
+  "items": [
+    {
+      "title": "Nombre exacto del producto y presentación",
+      "store": "Nombre de la tienda",
+      "price": 12500,
+      "shipping_text": "Envío gratis o a confirmar",
+      "url": "https://..."
+    }
+  ]
+}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.1 }
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data?.error?.message || ('Error Gemini ' + res.status);
+        throw new Error(msg);
+      }
+      const txt = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n');
+      const jsonMatch = txt.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) return { items: [], verdict: null };
+      const parsed = JSON.parse(jsonMatch[0]);
+      const items = (parsed.items || []).map(it => {
+        const price = Number(it.price);
+        if (!price || isNaN(price)) return null;
+        const ship = parseShippingText(it.shipping_text || '');
+        const store = it.store || 'Web Argentina';
+        const isKnown = KNOWN_STORES.some(k => store.toLowerCase().includes(k));
+        return {
+          title: it.title || query,
+          price,
+          shipping_cost: ship.cost,
+          shipping_status: ship.status,
+          shipping_text: it.shipping_text || 'Envío a confirmar',
+          store,
+          store_type: isKnown ? 'Conocida' : 'Web Externa',
+          url: it.url || `https://www.google.com/search?q=${encodeURIComponent(query + ' ' + store)}`,
+          image: null,
+        };
+      }).filter(Boolean);
+      return { items, verdict: parsed.verdict || null };
+    }
+
+    async function runDirectSearch(rawInput) {
+      const t0 = performance.now();
+      const { query, urlCtx } = cleanQueryFromUrl(rawInput);
+
+      if (!state.serperKey && !state.geminiKey) {
+        throw new Error('Para buscar sin servidor local, agrega tu Gemini API Key o Serper Key en ⚙️ Ajustes.');
+      }
+
+      let rawItems = [];
+      let aiVerdict = null;
+
+      if (state.serperKey) {
+        rawItems = await searchViaSerper(query);
+      }
+      if (rawItems.length === 0 && state.geminiKey) {
+        const gRes = await searchViaGeminiGrounding(query);
+        rawItems = gRes.items;
+        aiVerdict = gRes.verdict;
+      }
+
+      const scope = document.getElementById('scopeSelect').value;
+      if (scope === 'known') {
+        rawItems = rawItems.filter(it => it.store_type === 'Conocida');
+      }
+
+      const enriched = rawItems.map(it => {
+        const norm = extractPackAndMeasure(it.title);
+        const qLow = query.toLowerCase();
+        const tLow = it.title.toLowerCase();
+        const isTrap = TRAP_WORDS.some(kw => tLow.includes(kw) && !qLow.includes(kw));
+        const total = (state.shipping && it.shipping_cost !== null) ? (it.price + it.shipping_cost) : it.price;
+        const unitPrice = norm.stdAmount > 0 ? (total / norm.stdAmount) : total;
+        return {
+          ...it,
+          pack_qty: norm.packQty,
+          std_amount: Math.round(norm.stdAmount * 1000) / 1000,
+          std_unit: norm.stdUnit,
+          is_trap: isTrap,
+          total_price: Math.round(total * 100) / 100,
+          unit_price: Math.round(unitPrice * 100) / 100,
+          unit_label: '$/' + norm.stdUnit,
+        };
+      });
+
+      const traps = enriched.filter(x => x.is_trap);
+      let clean = state.hideTraps ? enriched.filter(x => !x.is_trap) : enriched;
+
+      const sortField = state.normalize ? 'unit_price' : 'total_price';
+      clean.sort((a, b) => (a[sortField] - b[sortField]));
+
+      if (state.normalize && clean.length >= 2) {
+        const best = clean[0];
+        if (best.std_unit === 'kg' || best.std_unit === 'L') {
+          const same = clean.slice(1).filter(x => x.std_unit === best.std_unit && x.std_amount > 0);
+          const larger = same.filter(x => x.std_amount > best.std_amount * 1.15);
+          const smaller = same.filter(x => x.std_amount < best.std_amount * 0.85);
+          if (larger.length) {
+            const ref = larger.reduce((m, x) => x.unit_price < m.unit_price ? x : m);
+            const pct = Math.round(((ref.unit_price - best.unit_price) / ref.unit_price) * 100);
+            if (pct >= 3) best.size_insight = `Envase chico rinde más: ahorrás ~${pct}% por ${best.std_unit} frente al de ${ref.std_amount} ${best.std_unit}`;
+          } else if (smaller.length) {
+            const ref = smaller.reduce((m, x) => x.unit_price < m.unit_price ? x : m);
+            const pct = Math.round(((ref.unit_price - best.unit_price) / ref.unit_price) * 100);
+            if (pct >= 3) best.size_insight = `Conviene envase grande: ahorrás ~${pct}% por ${best.std_unit} frente al de ${ref.std_amount} ${best.std_unit}`;
+          }
+        }
+      }
+
+      let savingsPct = null;
+      if (clean.length >= 2) {
+        const others = clean.slice(1).map(x => x[sortField]).sort((a, b) => a - b);
+        const mid = others[Math.floor(others.length / 2)];
+        if (mid > clean[0][sortField]) {
+          savingsPct = Math.round(((mid - clean[0][sortField]) / mid) * 100);
+        }
+      }
+
+      return {
+        query,
+        url_context: urlCtx,
+        winner: clean[0] || null,
+        savings_pct: savingsPct,
+        results: clean,
+        hidden_traps: traps,
+        ai_verdict: aiVerdict,
+        cached: false,
+        timing_ms: Math.round(performance.now() - t0),
+      };
+    }
+
     async function runSearch(forceRefresh = false) {
       const q = document.getElementById('queryInput').value.trim();
       if (!q) return;
@@ -618,47 +834,52 @@
       area.innerHTML = '<div class="loader">Buscando precios reales en tiendas e internet...</div>';
 
       try {
-        const res = await fetch(`${state.apiBase}/api/search`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query: q,
-            normalize: state.normalize,
-            include_shipping: state.shipping,
-            scope: document.getElementById('scopeSelect').value,
-            hide_traps: state.hideTraps,
-            postal_code: state.cp,
-            gemini_api_key: state.geminiKey || null,
-            serper_api_key: state.serperKey || null,
-            force_refresh: forceRefresh,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Error al buscar');
+        let data;
+        if (state.apiBase) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 15000);
+          const res = await fetch(`${state.apiBase}/api/search`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              query: q,
+              normalize: state.normalize,
+              include_shipping: state.shipping,
+              scope: document.getElementById('scopeSelect').value,
+              hide_traps: state.hideTraps,
+              postal_code: state.cp,
+              gemini_api_key: state.geminiKey || null,
+              serper_api_key: state.serperKey || null,
+              force_refresh: forceRefresh,
+            }),
+          });
+          clearTimeout(timer);
+          data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Error al buscar');
+        } else {
+          data = await runDirectSearch(q);
+        }
         lastData = data;
         renderResults(data);
       } catch (err) {
-        area.innerHTML = `<div class="empty-state">Error: ${err.message}</div>`;
+        area.innerHTML = `<div class="empty-state"><strong>No se pudo completar la búsqueda:</strong><br>${escapeHtml(err.message)}</div>`;
       } finally {
         btn.disabled = false;
       }
     }
 
     function shippingBadge(item) {
-      if (item.shipping_status === 'free') {
-        return '<span class="badge ship-free">🟢 Envío gratis</span>';
-      }
+      if (item.shipping_status === 'free') return '<span class="badge ship-free">🟢 Envío gratis</span>';
       if (item.shipping_status === 'known' && item.shipping_cost !== null) {
         return `<span class="badge ship-free">🟢 Envío ${fmtMoney(item.shipping_cost)}</span>`;
       }
-      return `<span class="badge ship-confirm">🟡 ${item.shipping_text || 'Envío a confirmar'}</span>`;
+      return `<span class="badge ship-confirm">🟡 ${escapeHtml(item.shipping_text || 'Envío a confirmar')}</span>`;
     }
 
     function renderCard(item, idx, isWinner = false) {
       const storeCls = item.store_type === 'Conocida' ? 'known' : 'ext';
-      const imgHtml = item.image
-        ? `<img class="thumb" src="${item.image}" alt="" loading="lazy" />`
-        : '';
+      const imgHtml = item.image ? `<img class="thumb" src="${item.image}" alt="" loading="lazy" />` : '';
       const unitHtml = state.normalize && item.unit_price
         ? `<span class="price-unit">${fmtMoney(item.unit_price)} ${item.unit_label || ''}</span>`
         : '';
@@ -697,7 +918,7 @@
     function renderResults(data) {
       const area = document.getElementById('resultsArea');
       if (!data.results || data.results.length === 0) {
-        area.innerHTML = '<div class="empty-state">No encontramos resultados disponibles para esa búsqueda. Prueba con términos más cortos.</div>';
+        area.innerHTML = '<div class="empty-state">No encontramos resultados para esa búsqueda. Prueba con otro término o revisa tus claves en ⚙️ Ajustes.</div>';
         return;
       }
 
@@ -712,11 +933,9 @@
         const ref = data.url_context.ref_price ? ` (${fmtMoney(data.url_context.ref_price)})` : '';
         html += `<div class="ai-banner"><strong>Comparando tu link:</strong> ${escapeHtml(data.url_context.raw_title || data.query)}${ref} → buscando "<em>${escapeHtml(data.query)}</em>"</div>`;
       }
-
       if (data.ai_verdict) {
         html += `<div class="ai-banner"><strong>Veredicto IA:</strong> ${escapeHtml(data.ai_verdict)}</div>`;
       }
-
       if (data.winner) {
         html += `
           <div class="winner-card">
@@ -728,7 +947,6 @@
           </div>
         `;
       }
-
       if (data.results.length > 1) {
         html += '<div class="product-grid">';
         for (let i = 1; i < data.results.length; i++) {
@@ -736,7 +954,6 @@
         }
         html += '</div>';
       }
-
       if (data.hidden_traps && data.hidden_traps.length > 0) {
         html += `
           <div class="traps-box">
@@ -749,7 +966,6 @@
           </div>
         `;
       }
-
       area.innerHTML = html;
     }
 
@@ -759,20 +975,46 @@
       if (el) el.style.display = showTrapsExpanded ? 'flex' : 'none';
     }
 
+    function getLocalList() {
+      try { return JSON.parse(localStorage.getItem('cs_saved_list') || '[]'); }
+      catch { return []; }
+    }
+
     async function saveToList(encoded) {
       const item = JSON.parse(decodeURIComponent(encoded));
-      await fetch(`${state.apiBase}/api/list`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(item),
-      });
+      if (state.apiBase) {
+        await fetch(`${state.apiBase}/api/list`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item),
+        });
+      } else {
+        const list = getLocalList();
+        list.unshift({ ...item, id: Date.now() });
+        localStorage.setItem('cs_saved_list', JSON.stringify(list));
+      }
       loadSavedList(true);
       alert('Agregado a Mi Lista.');
     }
 
     async function loadSavedList(badgeOnly = false) {
-      const res = await fetch(`${state.apiBase}/api/list`);
-      const data = await res.json();
+      let data;
+      if (state.apiBase) {
+        const res = await fetch(`${state.apiBase}/api/list`);
+        data = await res.json();
+      } else {
+        const items = getLocalList();
+        const grouped = {};
+        let total = 0;
+        for (const it of items) {
+          total += Number(it.total_price || 0);
+          if (!grouped[it.store]) grouped[it.store] = { store: it.store, count: 0, subtotal: 0 };
+          grouped[it.store].count += 1;
+          grouped[it.store].subtotal += Number(it.total_price || 0);
+        }
+        data = { items, total_estimated: total, by_store: Object.values(grouped) };
+      }
+
       document.getElementById('navListLabel').textContent =
         data.items.length > 0 ? `Mi Lista (${data.items.length})` : 'Mi Lista';
       if (badgeOnly) return;
@@ -790,6 +1032,7 @@
         .map(s => `${escapeHtml(s.store)} (${s.count}): ${fmtMoney(s.subtotal)}`)
         .join(' · ');
       totalBar.innerHTML = `<strong>Total estimado (${data.items.length} ítems):</strong> ${fmtMoney(data.total_estimated)}${storeSummary ? `<div style="margin-top:6px; font-size:0.84rem; opacity:0.9;">Por tienda: ${storeSummary}</div>` : ''}`;
+
       cont.innerHTML = data.items.map(it => `
         <div class="card">
           <div class="card-body">
@@ -812,21 +1055,22 @@
     }
 
     async function removeListItem(id) {
-      await fetch(`${state.apiBase}/api/list/` + id, { method: 'DELETE' });
+      if (state.apiBase) {
+        await fetch(`${state.apiBase}/api/list/` + id, { method: 'DELETE' });
+      } else {
+        const list = getLocalList().filter(x => x.id !== id);
+        localStorage.setItem('cs_saved_list', JSON.stringify(list));
+      }
       loadSavedList();
     }
 
     async function clearList() {
-      await fetch(`${state.apiBase}/api/list`, { method: 'DELETE' });
+      if (state.apiBase) {
+        await fetch(`${state.apiBase}/api/list`, { method: 'DELETE' });
+      } else {
+        localStorage.removeItem('cs_saved_list');
+      }
       loadSavedList();
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
     }
 
     initSettingsUI();
