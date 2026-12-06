@@ -684,7 +684,7 @@
     }
 
     async function searchViaGeminiGrounding(query) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
       const prompt = `Busca precios ACTUALES en Argentina (ARS) para el producto: "${query}".
 Incluye tiendas como MercadoLibre, Carrefour, Disco, Cordiez, Jumbo, Vea, Farmacity o tiendas web argentinas.
 Responde ÚNICAMENTE un JSON válido con esta forma (sin texto extra ni markdown):
