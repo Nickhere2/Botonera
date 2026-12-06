@@ -495,8 +495,13 @@
 
   <script>
     const defaultBackend = (location.port === '8787') ? window.location.origin : '';
+    let savedBackend = (localStorage.getItem('cs_backend') ?? defaultBackend).replace(/\/+$/, '');
+    if (location.protocol === 'https:' && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(savedBackend)) {
+      savedBackend = '';
+      localStorage.setItem('cs_backend', '');
+    }
     const state = {
-      apiBase: (localStorage.getItem('cs_backend') ?? defaultBackend).replace(/\/+$/, ''),
+      apiBase: savedBackend,
       normalize: true,
       shipping: true,
       hideTraps: true,
@@ -836,27 +841,32 @@ Responde ÚNICAMENTE un JSON válido con esta forma (sin texto extra ni markdown
       try {
         let data;
         if (state.apiBase) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 15000);
-          const res = await fetch(`${state.apiBase}/api/search`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: ctrl.signal,
-            body: JSON.stringify({
-              query: q,
-              normalize: state.normalize,
-              include_shipping: state.shipping,
-              scope: document.getElementById('scopeSelect').value,
-              hide_traps: state.hideTraps,
-              postal_code: state.cp,
-              gemini_api_key: state.geminiKey || null,
-              serper_api_key: state.serperKey || null,
-              force_refresh: forceRefresh,
-            }),
-          });
-          clearTimeout(timer);
-          data = await res.json();
-          if (!res.ok) throw new Error(data.detail || 'Error al buscar');
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 6000);
+            const res = await fetch(`${state.apiBase}/api/search`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                query: q,
+                normalize: state.normalize,
+                include_shipping: state.shipping,
+                scope: document.getElementById('scopeSelect').value,
+                hide_traps: state.hideTraps,
+                postal_code: state.cp,
+                gemini_api_key: state.geminiKey || null,
+                serper_api_key: state.serperKey || null,
+                force_refresh: forceRefresh,
+              }),
+            });
+            clearTimeout(timer);
+            data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Error al buscar');
+          } catch (backendErr) {
+            // Si el backend configurado no responde, usar Modo Directo sin puertos
+            data = await runDirectSearch(q);
+          }
         } else {
           data = await runDirectSearch(q);
         }
